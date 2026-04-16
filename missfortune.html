@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missfortune Cookie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-1: #f3e8ff;
+  --bg-2: #fce7f3;
+  --purple: #581c87;
+  --purple-light: #a855f7;
+  --purple-glow: rgba(168,85,247,.35);
+  --pink: #ec4899;
+  --plum: #3b0764;
+  --cookie-tan: #e2a855;
+  --cookie-dark: #c4872e;
+  --cookie-shadow: #9e6520;
+  --coral: #fb7185;
+  --mint: #6ee7b7;
+  --baby-blue: #93c5fd;
+  --card-bg: rgba(255,255,255,.92);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { height: 100%; }
+
+body {
+  min-height: 100%;
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, #ede9fe 100%);
+  color: var(--plum);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ========== FLOATING PARTICLES ========== */
+.particles {
+  position: fixed; inset:0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.particle {
+  position: absolute;
+  font-size: 18px;
+  opacity: .18;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+  10%  { opacity: .18; }
+  90%  { opacity: .18; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+/* ========== SCREENS ========== */
+.screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  position: relative;
+  z-index: 1;
+}
+.screen.active { display: flex; }
+
+/* ========== SCREEN 1: TARGET SELECT ========== */
+.logo {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  color: var(--purple);
+  text-shadow: 2px 2px 0 var(--pink), 4px 4px 0 rgba(236,72,153,.2);
+  text-align: center;
+  margin-bottom: 4px;
+}
+.tagline {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(1.1rem, 4vw, 1.6rem);
+  color: var(--pink);
+  margin-bottom: 28px;
+  text-align: center;
+}
+.prompt-text {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  max-width: 680px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+.cat-btn {
+  background: var(--card-bg);
+  border: 2.5px solid transparent;
+  border-radius: 16px;
+  padding: 14px 10px;
+  cursor: pointer;
+  text-align: center;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--plum);
+  transition: all .2s;
+  box-shadow: 0 2px 8px rgba(88,28,135,.08);
+  user-select: none;
+}
+.cat-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(88,28,135,.13); }
+.cat-btn.selected {
+  border-color: var(--purple-light);
+  background: linear-gradient(135deg, #f3e8ff, #fce7f3);
+  box-shadow: 0 0 0 3px var(--purple-glow);
+}
+.cat-btn .icon { font-size: 1.6rem; display: block; margin-bottom: 4px; }
+
+/* Name input area */
+.name-area {
+  max-width: 420px;
+  width: 100%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: fadeSlideUp .35s ease;
+}
+.name-area.visible { display: flex; }
+
+.name-input {
+  width: 100%;
+  padding: 14px 20px;
+  border: 2.5px solid #d8b4fe;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--plum);
+  background: white;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  text-align: center;
+}
+.name-input::placeholder { color: #c084fc; font-weight: 400; }
+.name-input:focus { border-color: var(--purple-light); box-shadow: 0 0 0 3px var(--purple-glow); }
+
+.unleash-btn {
+  background: linear-gradient(135deg, var(--purple-light), var(--pink));
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 14px 36px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all .2s;
+  box-shadow: 0 4px 15px rgba(168,85,247,.35);
+  letter-spacing: .3px;
+}
+.unleash-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 24px rgba(168,85,247,.45); }
+.unleash-btn:active { transform: scale(.97); }
+.unleash-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* ========== SCREEN 2: COOKIE CRACK ========== */
+.cookie-screen-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(1.3rem, 5vw, 2rem);
+  color: var(--purple);
+  margin-bottom: 32px;
+  text-align: center;
+}
+.cookie-container {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cookie-container:hover .cookie-whole { transform: scale(1.05); }
+
+/* Whole cookie (SVG drawn via CSS) */
+.cookie-whole {
+  width: 220px; height: 220px;
+  position: relative;
+  transition: transform .2s;
+  animation: cookieFloat 3s ease-in-out infinite;
+}
+@keyframes cookieFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.cookie-svg { width: 100%; height: 100%; }
+
+/* Crack animation */
+.cookie-container.cracking .cookie-whole {
+  animation: cookieShake .5s ease-in-out;
+}
+@keyframes cookieShake {
+  0%,100% { transform: rotate(0); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(8deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(5deg); }
+}
+
+.cookie-container.cracked .cookie-left,
+.cookie-container.cracked .cookie-right {
+  animation-fill-mode: forwards;
+}
+.cookie-container.cracked .cookie-left {
+  animation: splitLeft .7s ease-out forwards;
+}
+.cookie-container.cracked .cookie-right {
+  animation: splitRight .7s ease-out forwards;
+}
+@keyframes splitLeft {
+  0% { transform: translate(0,0) rotate(0); opacity:1; }
+  100% { transform: translate(-80px, 60px) rotate(-25deg); opacity: 0; }
+}
+@keyframes splitRight {
+  0% { transform: translate(0,0) rotate(0); opacity:1; }
+  100% { transform: translate(80px, 60px) rotate(25deg); opacity: 0; }
+}
+
+.cookie-halves { position: absolute; inset: 0; display: none; }
+.cookie-container.cracked .cookie-whole { display: none; }
+.cookie-container.cracked .cookie-halves { display: block; }
+
+.cookie-half-svg { width: 110px; height: 220px; position: absolute; top: 0; }
+.cookie-left { left: 0; transform-origin: right center; }
+.cookie-right { right: 0; transform-origin: left center; }
+
+/* Paper slip */
+.paper-slip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: #fffef5;
+  border-radius: 8px;
+  padding: 16px;
+  width: 200px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.1);
+  opacity: 0;
+  z-index: 2;
+}
+.cookie-container.cracked .paper-slip {
+  animation: slipReveal .6s .5s ease-out forwards;
+}
+@keyframes slipReveal {
+  0% { transform: translate(-50%,-50%) scale(0) rotate(-10deg); opacity:0; }
+  100% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity:1; }
+}
+
+.tap-hint {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.1rem;
+  color: var(--purple-light);
+  margin-top: 20px;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: .5; }
+  50% { opacity: 1; }
+}
+
+/* ========== SCREEN 3: REVEAL ========== */
+.reveal-screen {
+  gap: 20px;
+}
+.curse-target {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(1.2rem, 4vw, 1.6rem);
+  color: var(--pink);
+}
+.curse-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 32px 28px;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: 0 8px 32px rgba(88,28,135,.1);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  animation: fadeSlideUp .5s ease;
+}
+.curse-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 2.5px;
+  background: linear-gradient(135deg, var(--purple-light), var(--pink), var(--coral));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.curse-emoji { font-size: 2.5rem; margin-bottom: 12px; }
+.curse-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+  line-height: 1.55;
+  color: var(--plum);
+  font-weight: 700;
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: 520px;
+  width: 100%;
+}
+.action-btn {
+  background: white;
+  border: 2px solid #e9d5ff;
+  border-radius: 50px;
+  padding: 10px 22px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: .9rem;
+  color: var(--purple);
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.action-btn:hover {
+  border-color: var(--purple-light);
+  background: #faf5ff;
+  transform: translateY(-1px);
+}
+.action-btn.primary {
+  background: linear-gradient(135deg, var(--purple-light), var(--pink));
+  color: white;
+  border-color: transparent;
+}
+.action-btn.primary:hover { opacity: .9; }
+
+/* Countdown */
+.countdown-area {
+  text-align: center;
+  margin-top: 8px;
+}
+.countdown-label {
+  font-size: .85rem;
+  color: var(--purple-light);
+  margin-bottom: 4px;
+}
+.countdown-timer {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.3rem;
+  color: var(--purple);
+}
+
+/* Already cursed banner */
+.already-cursed {
+  background: linear-gradient(135deg, #fef3c7, #fce7f3);
+  border-radius: 14px;
+  padding: 14px 24px;
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--purple);
+  text-align: center;
+  animation: fadeSlideUp .3s ease;
+}
+
+/* ========== SCREEN 4: SHARED CURSE (from URL) ========== */
+.shared-header {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(1.6rem, 6vw, 2.8rem);
+  color: var(--purple);
+  text-align: center;
+  text-shadow: 2px 2px 0 var(--pink);
+  animation: curseFlicker 2s ease-in-out infinite;
+}
+@keyframes curseFlicker {
+  0%,100% { opacity: 1; }
+  50% { opacity: .7; text-shadow: 2px 2px 0 var(--pink), 0 0 20px var(--purple-glow); }
+}
+
+/* ========== TOAST ========== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--plum);
+  color: white;
+  padding: 12px 28px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: .9rem;
+  z-index: 100;
+  transition: transform .3s ease;
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ========== UTILITY ========== */
+@keyframes fadeSlideUp {
+  0% { opacity:0; transform: translateY(16px); }
+  100% { opacity:1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Crack particles */
+.crack-particle {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 50;
+  animation: particleBurst .8s ease-out forwards;
+}
+@keyframes particleBurst {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .categories { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cat-btn { padding: 10px 6px; font-size: .82rem; }
+  .cat-btn .icon { font-size: 1.3rem; }
+  .curse-card { padding: 24px 18px; }
+}
+
+/* Share canvas (hidden) */
+#shareCanvas { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Floating particles background -->
+<div class="particles" id="particles"></div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Hidden canvas for share image -->
+<canvas id="shareCanvas" width="600" height="400"></canvas>
+
+<!-- ============ SCREEN 1: TARGET SELECTION ============ -->
+<div class="screen active" id="screenSelect">
+  <div class="logo">Missfortune Cookie</div>
+  <div class="tagline">crack one open for someone who deserves it</div>
+  <p class="prompt-text">Who deserves a missfortune today?</p>
+
+  <div class="categories" id="categories">
+    <button class="cat-btn" data-cat="ex" onclick="selectCategory(this)">
+      <span class="icon">💔</span>Your Ex
+    </button>
+    <button class="cat-btn" data-cat="boss" onclick="selectCategory(this)">
+      <span class="icon">👔</span>Your Boss
+    </button>
+    <button class="cat-btn" data-cat="teacher" onclick="selectCategory(this)">
+      <span class="icon">📚</span>Your Teacher
+    </button>
+    <button class="cat-btn" data-cat="inlaw" onclick="selectCategory(this)">
+      <span class="icon">👵</span>Your In-Law
+    </button>
+    <button class="cat-btn" data-cat="meangirl" onclick="selectCategory(this)">
+      <span class="icon">💅</span>That Mean Girl/Guy
+    </button>
+    <button class="cat-btn" data-cat="enemy" onclick="selectCategory(this)">
+      <span class="icon">😈</span>Your Worst Enemy
+    </button>
+    <button class="cat-btn" data-cat="babymama" onclick="selectCategory(this)">
+      <span class="icon">👶</span>The Baby Mama/Daddy
+    </button>
+    <button class="cat-btn" data-cat="homewrecker" onclick="selectCategory(this)">
+      <span class="icon">🏠</span>The Homewrecker
+    </button>
+    <button class="cat-btn" data-cat="fakefriend" onclick="selectCategory(this)">
+      <span class="icon">🐍</span>That Fake Friend
+    </button>
+    <button class="cat-btn" data-cat="coworker" onclick="selectCategory(this)">
+      <span class="icon">🐟</span>Annoying Coworker
+    </button>
+    <button class="cat-btn" data-cat="bestiescrush" onclick="selectCategory(this)">
+      <span class="icon">😍</span>Bestie's Crush
+    </button>
+    <button class="cat-btn" data-cat="trump" data-name="Donald Trump" onclick="selectCategory(this)">
+      <span class="icon">🍊</span>Donald Trump
+    </button>
+  </div>
+
+  <div class="name-area" id="nameArea">
+    <input class="name-input" id="nameInput" type="text" placeholder="What's their name?" maxlength="30" autocomplete="off">
+    <button class="unleash-btn" id="unleashBtn" onclick="unleashCurse()" disabled>Unleash the Missfortune 🥠</button>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: COOKIE CRACK ============ -->
+<div class="screen" id="screenCookie">
+  <p class="cookie-screen-text" id="cookiePrompt">Tap the cookie to seal their fate...</p>
+  <div class="cookie-container" id="cookieContainer" onclick="crackCookie()">
+    <!-- Whole cookie -->
+    <div class="cookie-whole">
+      <svg class="cookie-svg" viewBox="0 0 220 220">
+        <ellipse cx="110" cy="120" rx="95" ry="60" fill="#c4872e"/>
+        <ellipse cx="110" cy="110" rx="95" ry="60" fill="#e2a855"/>
+        <ellipse cx="110" cy="110" rx="80" ry="48" fill="#eab854" opacity=".5"/>
+        <!-- cute evil face -->
+        <ellipse cx="85" cy="105" rx="6" ry="7" fill="#3b0764"/>
+        <ellipse cx="135" cy="105" rx="6" ry="7" fill="#3b0764"/>
+        <path d="M92 122 Q110 135 128 122" stroke="#3b0764" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- eyebrows (mischievous) -->
+        <line x1="75" y1="92" x2="90" y2="96" stroke="#3b0764" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="145" y1="92" x2="130" y2="96" stroke="#3b0764" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <!-- Split halves -->
+    <div class="cookie-halves">
+      <svg class="cookie-half-svg cookie-left" viewBox="0 0 110 220">
+        <ellipse cx="110" cy="120" rx="95" ry="60" fill="#c4872e"/>
+        <ellipse cx="110" cy="110" rx="95" ry="60" fill="#e2a855"/>
+        <ellipse cx="85" cy="105" rx="6" ry="7" fill="#3b0764"/>
+        <line x1="75" y1="92" x2="90" y2="96" stroke="#3b0764" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <svg class="cookie-half-svg cookie-right" viewBox="110 0 110 220">
+        <ellipse cx="110" cy="120" rx="95" ry="60" fill="#c4872e"/>
+        <ellipse cx="110" cy="110" rx="95" ry="60" fill="#e2a855"/>
+        <ellipse cx="135" cy="105" rx="6" ry="7" fill="#3b0764"/>
+        <line x1="145" y1="92" x2="130" y2="96" stroke="#3b0764" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="paper-slip" id="paperSlip"></div>
+  </div>
+  <p class="tap-hint" id="tapHint">tap it... if you dare</p>
+</div>
+
+<!-- ============ SCREEN 3: REVEAL ============ -->
+<div class="screen reveal-screen" id="screenReveal">
+  <div class="logo" style="font-size:clamp(1.5rem,5vw,2.5rem);">Missfortune Cookie</div>
+  <p class="curse-target" id="curseTarget"></p>
+  <div id="alreadyCursedBanner" class="already-cursed" style="display:none;"></div>
+  <div class="curse-card">
+    <div class="curse-emoji" id="curseEmoji">😈</div>
+    <p class="curse-text" id="curseText"></p>
+  </div>
+  <div class="action-buttons">
+    <button class="action-btn primary" onclick="sendCurseLink()">🔗 Send this curse</button>
+    <button class="action-btn" onclick="shareAsImage()">📸 Share as image</button>
+    <button class="action-btn" onclick="goBack()">🥠 Curse someone else</button>
+  </div>
+  <div class="countdown-area">
+    <p class="countdown-label">New curse for this person available in:</p>
+    <p class="countdown-timer" id="countdownTimer">--:--:--</p>
+  </div>
+</div>
+
+<!-- ============ SCREEN 5: SHARED CURSE REVEAL ============ -->
+<div class="screen" id="screenShared">
+  <p class="shared-header">Someone Has Been CURSED</p>
+  <div style="font-size:4rem; margin:16px 0;">🥠💀</div>
+  <div class="cookie-container" id="sharedCookieContainer" onclick="crackSharedCookie()">
+    <div class="cookie-whole">
+      <svg class="cookie-svg" viewBox="0 0 220 220">
+        <ellipse cx="110" cy="120" rx="95" ry="60" fill="#c4872e"/>
+        <ellipse cx="110" cy="110" rx="95" ry="60" fill="#e2a855"/>
+        <ellipse cx="110" cy="110" rx="80" ry="48" fill="#eab854" opacity=".5"/>
+        <ellipse cx="85" cy="105" rx="6" ry="7" fill="#3b0764"/>
+        <ellipse cx="135" cy="105" rx="6" ry="7" fill="#3b0764"/>
+        <path d="M92 122 Q110 135 128 122" stroke="#3b0764" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <line x1="75" y1="92" x2="90" y2="96" stroke="#3b0764" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="145" y1="92" x2="130" y2="96" stroke="#3b0764" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="cookie-halves">
+      <svg class="cookie-half-svg cookie-left" viewBox="0 0 110 220">
+        <ellipse cx="110" cy="120" rx="95" ry="60" fill="#c4872e"/>
+        <ellipse cx="110" cy="110" rx="95" ry="60" fill="#e2a855"/>
+      </svg>
+      <svg class="cookie-half-svg cookie-right" viewBox="110 0 110 220">
+        <ellipse cx="110" cy="120" rx="95" ry="60" fill="#c4872e"/>
+        <ellipse cx="110" cy="110" rx="95" ry="60" fill="#e2a855"/>
+      </svg>
+    </div>
+    <div class="paper-slip" id="sharedPaperSlip"></div>
+  </div>
+  <p class="tap-hint">tap the cookie to reveal the curse...</p>
+</div>
+
+<!-- ============ SHARED REVEAL RESULT ============ -->
+<div class="screen reveal-screen" id="screenSharedReveal">
+  <div class="logo" style="font-size:clamp(1.5rem,5vw,2.5rem);">Missfortune Cookie</div>
+  <p class="curse-target" id="sharedCurseTarget"></p>
+  <div class="curse-card">
+    <div class="curse-emoji">💀</div>
+    <p class="curse-text" id="sharedCurseText"></p>
+  </div>
+  <div class="action-buttons">
+    <button class="action-btn primary" onclick="goBack()">🥠 Curse someone yourself</button>
+  </div>
+</div>
+
+<script>
+// =============================================
+// MISSFORTUNE DATABASE (150+)
+// =============================================
+const MISSFORTUNES = [
+  // === TECH HELL ===
+  "[NAME]'s phone will always die at 1%, right before reaching the charger.",
+  "[NAME]'s WiFi will connect for exactly 10 seconds, then drop. Every. Single. Time.",
+  "[NAME]'s USB will always be the wrong way around. Even USB-C. Don't ask how.",
+  "[NAME]'s autocorrect will change 'I'm coming' to 'I'm cumming' in every work email. Every one.",
+  "[NAME]'s Bluetooth will randomly connect to their neighbor's speaker at 2 AM. Playing their most embarrassing playlist.",
+  "[NAME]'s caps lock will silently turn on in the middle of every password attempt.",
+  "[NAME]'s phone will always autocorrect 'duck' correctly but change every normal word to something unhinged.",
+  "[NAME] will always pocket-dial their ex at the worst possible moment.",
+  "[NAME]'s phone screen will only respond to taps on the second try. Every. Tap.",
+  "[NAME]'s laptop will restart for updates right before they hit save. Every damn time.",
+  "[NAME]'s AirPods will always connect to the wrong device when they're watching something... private.",
+  "[NAME] will never be able to find the end of the tape. Never.",
+  "[NAME]'s phone flashlight will turn on in their pocket during every movie.",
+  "[NAME]'s GPS will always take them through the one road with construction.",
+  "[NAME]'s alarm will go off 3 minutes before it's supposed to. Just enough to ruin that last bit of sleep.",
+
+  // === BODY BETRAYAL ===
+  "[NAME] will never find a comfortable sleeping position. Except once. And the SECOND they find that perfect spot... their asshole will itch so bad they have to move.",
+  "[NAME] will always feel a sneeze building up... and it never comes. For the rest of their damn life.",
+  "[NAME]'s socks will be wet for eternity. No explanation. Just wet.",
+  "[NAME]'s sleeves will get soaked every time they wash their hands. No exceptions.",
+  "[NAME] will forever have that one itch they can't quite reach — right in the middle of their back, slightly to the left. Maddening.",
+  "[NAME] will get the runs every single time they're stuck in traffic. Every. Time.",
+  "Every toilet seat [NAME] sits on will be mysteriously warm. Every. Single. One.",
+  "[NAME]'s nose will run, but only from one nostril, forever.",
+  "[NAME] will always have a tiny piece of popcorn kernel stuck between their back teeth. Permanently.",
+  "[NAME] will bite the inside of their cheek at every meal. Same exact spot. It never fully heals.",
+  "[NAME]'s eye will twitch visibly during every important conversation for the rest of their life.",
+  "[NAME]'s stomach will growl at full volume during every silent moment. Meetings, funerals, yoga class. All of them.",
+  "[NAME] will always have that 'Am I getting sick?' feeling in their throat. Forever. They're never actually sick.",
+  "[NAME]'s left nostril will always be slightly blocked. Not enough to complain about, just enough to never breathe properly.",
+  "[NAME] will step on a Lego every morning. It'll be a different Lego each time, so they can never find and remove it.",
+  "[NAME]'s eyelash will always fall into their eye during the most important moment of their day.",
+  "[NAME] will get a paper cut in the webbing between their fingers once a week. Forever.",
+
+  // === SEXUAL FRUSTRATION ===
+  "[NAME]'s vibrator will always die at 99%. Always.",
+  "Every time [NAME] is about to finish, their phone will ring and it'll be their mom.",
+  "[NAME] will always get a leg cramp at the worst possible moment during sex. Always the left leg.",
+  "[NAME]'s partner will always fall asleep immediately after, right on [NAME]'s arm. Dead weight. Pins and needles forever.",
+  "[NAME] will always accidentally make eye contact with a pet during intimate moments. The pet will maintain eye contact. Always.",
+  "[NAME]'s playlist will always shuffle to a children's song at the most intimate moment.",
+  "[NAME] will always hear their roommate's bed squeaking at exactly the moment they're trying to fall asleep.",
+  "[NAME]'s dating app will only show them people they went to elementary school with.",
+  "Every time [NAME] tries to send a sexy text, their phone will autocorrect it into something that sounds like a grocery list.",
+  "[NAME]'s Tinder matches will all turn out to be their cousin's friends who report back everything.",
+
+  // === FOOD & DRINK TORTURE ===
+  "Every drink [NAME] orders will be slightly wrong. Not wrong enough to send back. Just wrong enough to be disappointing.",
+  "[NAME] will bite into every burrito from the end with no filling. Every. Time.",
+  "[NAME]'s ice cream will always drip down their hand before they can lick it. In public.",
+  "[NAME]'s food delivery will always be missing the one thing they ordered the meal for.",
+  "Every chip [NAME] reaches for will break the moment it touches the dip. Fingers in the salsa. Every time.",
+  "[NAME]'s avocados will only have two stages: rock hard and brown mush. Never ripe.",
+  "[NAME]'s coffee will always be the exact temperature where it's too hot to drink but starts getting cold the second they wait.",
+  "[NAME] will always get the squeaky fork at restaurants.",
+  "[NAME]'s straw will always float out of their drink when they're not looking.",
+  "[NAME]'s pizza will always burn the roof of their mouth. Even cold pizza. Don't ask how.",
+  "[NAME] will always get the piece of cake with the giant frosting flower that's 90% food coloring.",
+  "[NAME]'s microwave will make their food nuclear-hot on the outside and frozen in the center. Every meal.",
+  "[NAME] will always find a hair in their food after they've already eaten half of it.",
+
+  // === SOCIAL HELL ===
+  "[NAME] will always wave back at someone who wasn't waving at them. And it'll be their crush watching every time.",
+  "Every time [NAME] talks shit about someone, that person will be standing right behind them.",
+  "[NAME] will walk into every glass door for the rest of their life. Every one.",
+  "[NAME] will always say 'you too' when the waiter says 'enjoy your meal.' Every single time.",
+  "[NAME] will always hold the door open for someone who's just far enough away that it gets awkward for both of them.",
+  "[NAME]'s zipper will always be down when they're talking to someone attractive.",
+  "[NAME] will always accidentally like their ex's photo from 3 years ago while stalking at 2 AM.",
+  "[NAME] will always have toilet paper stuck to their shoe at the worst possible time.",
+  "[NAME] will get caught picking their nose at every traffic light. There will always be someone in the car next to them.",
+  "[NAME] will always accidentally spit on people when they talk. Just a tiny bit. But enough that people notice.",
+  "[NAME] will always laugh at the wrong moment during serious conversations.",
+  "[NAME] will pocket-text 'I hate this place' to their boss. Regularly.",
+  "[NAME] will always accidentally leave their mic on during virtual meetings when talking shit.",
+  "[NAME]'s stomach will audibly growl every time someone attractive talks to them.",
+  "[NAME] will always trip on flat surfaces when people are watching. Flawless coordination when alone.",
+
+  // === SLEEP & COMFORT ===
+  "Both sides of [NAME]'s pillow will be warm tonight. And every night after.",
+  "[NAME] will always wake up 5 minutes before their alarm. Just enough to know they can't go back to sleep.",
+  "[NAME]'s blanket will always be too short. No matter what size they buy. Their feet will be cold forever.",
+  "[NAME] will always have to pee the exact moment they get comfortable in bed.",
+  "[NAME] will always hear a mosquito near their ear right when they're about to fall asleep. They'll never find it.",
+  "[NAME] will always have one foot outside the blanket that feels exposed to demons, but it's too hot under the blanket.",
+  "[NAME]'s upstairs neighbor will always drop something heavy at midnight. Every night. No pattern. No explanation.",
+  "[NAME] will always remember that embarrassing thing they did in 8th grade right when they're about to fall asleep.",
+  "[NAME]'s fitted sheet will pop off one corner every single night. They fix it, it pops off again. Eternal.",
+
+  // === DAILY INCONVENIENCES ===
+  "[NAME]'s headphones will snag on every door handle they walk past.",
+  "[NAME] will always step in a puddle right after putting on fresh socks.",
+  "[NAME]'s keys will always be in the last pocket they check.",
+  "[NAME] will always get behind the person writing a check at the grocery store.",
+  "[NAME]'s shopping cart will always have one wobbly wheel. Always.",
+  "[NAME] will always pick the slowest lane. In traffic. At the store. Everywhere. Every time.",
+  "[NAME]'s umbrella will flip inside out in every gust of wind.",
+  "[NAME] will always realize they forgot something after they've already locked the door and gotten in the car.",
+  "[NAME]'s underwear will always ride up at the worst possible moment. Job interview? Riding up. First date? Riding up. Funeral? You bet.",
+  "[NAME]'s charger cable will only work at one specific angle that requires a book propping it up.",
+  "[NAME] will always have that one tag in their shirt that's just itchy enough to be annoying but not worth taking the shirt off for.",
+  "[NAME]'s windshield wipers will always be on the wrong speed for the amount of rain.",
+  "[NAME] will always forget what they came into the room for. Every room. Every time.",
+  "[NAME] will always be stuck behind someone walking just slow enough that they can't pass but just fast enough that slowing down is annoying.",
+  "[NAME]'s pen will always run out of ink mid-signature.",
+  "[NAME]'s elevator will stop at every single floor. Every time.",
+  "[NAME] will always hit every red light when they're running late. Every green when they're early.",
+  "[NAME]'s trash bag will always rip at the bottom when they pull it out of the can.",
+  "[NAME] will always park next to the car that swings their door open without looking.",
+
+  // === WEATHER & NATURE ===
+  "A bird will shit on [NAME]'s car every single time they wash it. Within the hour.",
+  "[NAME] will always get a static shock when touching metal. Every doorknob is a betrayal.",
+  "It will always start raining exactly when [NAME] leaves the house without an umbrella.",
+  "[NAME] will always walk through an invisible spider web face-first. Always outdoors. Always in public.",
+  "[NAME]'s allergies will flare up at every outdoor event they actually want to enjoy.",
+
+  // === UNHINGED SPECIFICS ===
+  "Every time [NAME] wears white, they will immediately spill something on themselves. Every time.",
+  "[NAME]'s Amazon package will always say 'delivered' but be at the wrong house.",
+  "[NAME] will forever have that song stuck in their head. You know the one. The annoying one. It's there now.",
+  "[NAME]'s printer will jam every time they need something urgently. The paper will tear. Support will be unhelpful.",
+  "[NAME]'s Netflix will buffer at the climax of every movie. Every single one.",
+  "Every photo of [NAME] will have them mid-blink. Every candid. Every selfie attempt takes 47 tries.",
+  "[NAME] will always sit on their own balls/labia at the most inconvenient moment.",
+  "[NAME]'s public bathroom stall will never have toilet paper. They'll only discover this when it's too late.",
+  "[NAME] will always drop their phone face-down on the hardest surface within a 10-foot radius.",
+  "[NAME]'s Uber driver will always want to chat when [NAME] just wants silence.",
+  "Every store [NAME] visits will be 'closing in 5 minutes.'",
+  "[NAME] will always sneeze three times in a row, with each sneeze being louder and wetter than the last.",
+  "[NAME]'s password will always be 'incorrect' but they won't remember which character they capitalized.",
+  "[NAME] will always feel like they left the stove on. They didn't. But they'll never be sure.",
+  "[NAME]'s jeans will always shrink just enough in the dryer that the top button is a war crime.",
+  "[NAME] will always have to poop immediately after showering. Every morning.",
+  "[NAME]'s belt loop will snag on every door handle in existence.",
+  "[NAME] will always realize the toilet is clogged after they've already gone. Every time.",
+  "Every time [NAME] puts on chapstick, they'll immediately lick their lips.",
+  "[NAME]'s ice cream order will always be accidentally given to someone else, who takes a bite before the mistake is noticed.",
+  "[NAME] will always lose exactly ONE sock from every pair. The other one lives in the drawer, alone, full of false hope.",
+  "[NAME]'s phone will always ring at full volume in the quietest possible setting. Church, library, funeral. Every time.",
+  "[NAME] will always have the hiccups during important phone calls. Uncurable hiccups.",
+  "Every pair of shoes [NAME] tries on will fit perfectly in the store and hurt like hell after 30 minutes outside.",
+  "[NAME]'s shower temperature will always have exactly two settings: lava and arctic. There is no in-between.",
+  "[NAME]'s zipper will always get stuck on the fabric. Not enough to break. Enough to be infuriating.",
+  "Every line [NAME] joins will immediately get a new cashier assigned to the OTHER line that moves twice as fast.",
+  "[NAME] will always send a screenshot to the person they were screenshotting about.",
+  "[NAME] will always sneeze right after applying mascara.",
+  "[NAME] will always get a hangnail right before they need to use their hands for something important.",
+  "[NAME] will always get the wobbly table at every restaurant. No amount of napkin-folding will fix it.",
+  "[NAME]'s voicemail will always cut off right before the caller says the important information.",
+
+  // === PETTY REVENGE SPECIALS ===
+  "Every parking spot [NAME] finds will be juuust narrow enough that they have to squeeze out the door and scratch their paint.",
+  "[NAME]'s autocorrect will learn the wrong version of 'their/there/they're' and use it confidently in every professional email.",
+  "Every chair [NAME] sits in will make a sound that sounds EXACTLY like a fart. Every time they shift. In meetings.",
+  "[NAME] will always get the middle seat on every flight. Between two armrest hogs. Both asleep.",
+  "[NAME]'s boss will always forward emails that say 'per my last email' and ask [NAME] to 'circle back' on them.",
+  "Every vending machine [NAME] uses will eat their money and the snack will hang by a thread. No refund.",
+  "[NAME]'s coworker will always microwave fish in the office. [NAME]'s desk is closest to the kitchen.",
+  "[NAME]'s shower drain will always clog with hair right when they're most in a rush.",
+  "[NAME] will always find out about sales the day AFTER they buy something at full price.",
+  "[NAME]'s phone case will provide absolutely zero protection the ONE time they actually drop it.",
+
+  // === RELATIONSHIP CHAOS ===
+  "[NAME] will always be tagged in the most unflattering photos. Untag all you want. More will come.",
+  "[NAME]'s ex will always show up at the same bar, on the same night, looking incredible. Every time [NAME] looks like shit.",
+  "[NAME]'s crush will always text back 'haha' and nothing else. Forever.",
+  "Every time [NAME] says 'I love you' first, there will be an awkward pause before the response.",
+  "[NAME]'s partner will always chew with their mouth open. Subtly. Not enough to complain about. Just enough to slowly erode their sanity.",
+  "[NAME] will always match with someone amazing on dating apps, only for them to turn out to be a bot.",
+  "[NAME]'s ex will always glow up immediately after the breakup. Like, suspiciously fast.",
+  "Every time [NAME] plans a romantic dinner, the restaurant will mess up the reservation and they'll end up at Denny's.",
+
+  // === WORK NIGHTMARES ===
+  "[NAME]'s 'Reply All' button will always be bigger than the 'Reply' button. Consequences will be devastating.",
+  "[NAME] will always have spinach in their teeth during presentations. No one will tell them until after.",
+  "[NAME] will unmute themselves at exactly the wrong moment in every Zoom call.",
+  "[NAME]'s boss will always CC their boss on every single email. Even the 'okay thanks' ones.",
+  "[NAME]'s computer will run a mandatory update every Friday at 4:55 PM. It takes 45 minutes.",
+  "[NAME] will always realize typos in important emails exactly 1 second after hitting send.",
+  "Every meeting [NAME] attends could have been an email. But the meetings will continue. Endlessly.",
+];
+
+// Curse-reveal emojis
+const CURSE_EMOJIS = ['😈','💀','🔥','💩','🤡','👹','☠️','👻','🧿','🥴','😤','🤮','💔','🪦','🐍'];
+
+// =============================================
+// STATE
+// =============================================
+let selectedCategory = null;
+let targetName = '';
+let currentMissfortune = '';
+let currentMissfortuneIndex = -1;
+let countdownInterval = null;
+
+// =============================================
+// PARTICLES
+// =============================================
+function createParticles() {
+  const container = document.getElementById('particles');
+  const symbols = ['💀','🖤','💜','⭐','✦','🥠','🔮','✧','♠'];
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 15) + 's';
+    p.style.fontSize = (14 + Math.random() * 14) + 'px';
+    container.appendChild(p);
+  }
+}
+
+// =============================================
+// NAVIGATION
+// =============================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goBack() {
+  // Reset state
+  selectedCategory = null;
+  targetName = '';
+  currentMissfortune = '';
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('nameArea').classList.remove('visible');
+  document.getElementById('nameInput').value = '';
+  document.getElementById('unleashBtn').disabled = true;
+  resetCookie('cookieContainer');
+  if (countdownInterval) clearInterval(countdownInterval);
+  showScreen('screenSelect');
+}
+
+// =============================================
+// CATEGORY & NAME
+// =============================================
+function selectCategory(btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedCategory = btn.dataset.cat;
+
+  const prefilledName = btn.dataset.name;
+  if (prefilledName) {
+    // Skip name input (e.g., Donald Trump)
+    targetName = prefilledName;
+    unleashCurse();
+  } else {
+    document.getElementById('nameArea').classList.add('visible');
+    document.getElementById('nameInput').focus();
+  }
+}
+
+// Name input handling
+document.getElementById('nameInput').addEventListener('input', function() {
+  document.getElementById('unleashBtn').disabled = this.value.trim().length === 0;
+});
+document.getElementById('nameInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim()) unleashCurse();
+});
+
+// =============================================
+// CURSE LOGIC
+// =============================================
+function hashCode(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+function getDailyMissfortune(name) {
+  const key = name.toLowerCase().trim() + ':' + getTodayKey();
+  const stored = localStorage.getItem('mf_' + key);
+  if (stored !== null) {
+    return { index: parseInt(stored), alreadyCursed: true };
+  }
+  const idx = hashCode(key) % MISSFORTUNES.length;
+  localStorage.setItem('mf_' + key, idx.toString());
+  return { index: idx, alreadyCursed: false };
+}
+
+function unleashCurse() {
+  if (!selectedCategory) return;
+  const nameEl = document.getElementById('nameInput');
+  if (!targetName) targetName = nameEl.value.trim();
+  if (!targetName) return;
+
+  const { index, alreadyCursed } = getDailyMissfortune(targetName);
+  currentMissfortuneIndex = index;
+  currentMissfortune = MISSFORTUNES[index].replace(/\[NAME\]/g, targetName);
+
+  if (alreadyCursed) {
+    // Skip cookie animation, go straight to reveal
+    showReveal(true);
+  } else {
+    // Show cookie screen
+    document.getElementById('cookiePrompt').textContent = `Tap the cookie to seal ${targetName}'s fate...`;
+    resetCookie('cookieContainer');
+    showScreen('screenCookie');
+  }
+}
+
+// =============================================
+// COOKIE ANIMATION
+// =============================================
+function resetCookie(containerId) {
+  const c = document.getElementById(containerId);
+  c.classList.remove('cracking', 'cracked');
+  const slip = c.querySelector('.paper-slip');
+  if (slip) slip.textContent = '';
+}
+
+function crackCookie() {
+  const c = document.getElementById('cookieContainer');
+  if (c.classList.contains('cracking') || c.classList.contains('cracked')) return;
+
+  c.classList.add('cracking');
+  document.getElementById('tapHint').style.display = 'none';
+
+  // Spawn crack particles
+  spawnCrackParticles(c);
+
+  setTimeout(() => {
+    c.classList.remove('cracking');
+    c.classList.add('cracked');
+
+    const slip = document.getElementById('paperSlip');
+    slip.textContent = '💀';
+
+    setTimeout(() => showReveal(false), 1200);
+  }, 500);
+}
+
+function crackSharedCookie() {
+  const c = document.getElementById('sharedCookieContainer');
+  if (c.classList.contains('cracking') || c.classList.contains('cracked')) return;
+
+  c.classList.add('cracking');
+  spawnCrackParticles(c);
+
+  setTimeout(() => {
+    c.classList.remove('cracking');
+    c.classList.add('cracked');
+
+    const slip = document.getElementById('sharedPaperSlip');
+    slip.textContent = '💀';
+
+    setTimeout(() => {
+      document.getElementById('sharedCurseTarget').textContent = `A curse upon ${targetName}...`;
+      document.getElementById('sharedCurseText').textContent = currentMissfortune;
+      showScreen('screenSharedReveal');
+    }, 1200);
+  }, 500);
+}
+
+function spawnCrackParticles(container) {
+  const rect = container.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const colors = ['#a855f7','#ec4899','#f59e0b','#6ee7b7','#fb7185'];
+
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'crack-particle';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.left = cx + 'px';
+    p.style.top = cy + 'px';
+    const angle = (Math.PI * 2 * i) / 20;
+    const dist = 60 + Math.random() * 80;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist;
+    p.style.setProperty('--dx', dx + 'px');
+    p.style.setProperty('--dy', dy + 'px');
+    p.style.animation = 'none';
+    document.body.appendChild(p);
+
+    // Animate manually for directional burst
+    const start = performance.now();
+    function animate(now) {
+      const t = Math.min((now - start) / 800, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      p.style.left = (cx + dx * ease) + 'px';
+      p.style.top = (cy + dy * ease - 20 * ease) + 'px';
+      p.style.opacity = 1 - t;
+      p.style.transform = `scale(${1 - t * 0.5})`;
+      if (t < 1) requestAnimationFrame(animate);
+      else p.remove();
+    }
+    requestAnimationFrame(animate);
+  }
+}
+
+// =============================================
+// REVEAL SCREEN
+// =============================================
+function showReveal(alreadyCursed) {
+  const emoji = CURSE_EMOJIS[currentMissfortuneIndex % CURSE_EMOJIS.length];
+  document.getElementById('curseEmoji').textContent = emoji;
+  document.getElementById('curseTarget').textContent = `A curse upon ${targetName}...`;
+  document.getElementById('curseText').textContent = currentMissfortune;
+
+  const banner = document.getElementById('alreadyCursedBanner');
+  if (alreadyCursed) {
+    banner.style.display = 'block';
+    banner.textContent = `You already cursed ${targetName} today! Here's their fate:`;
+  } else {
+    banner.style.display = 'none';
+  }
+
+  showScreen('screenReveal');
+  startCountdown();
+}
+
+// =============================================
+// COUNTDOWN
+// =============================================
+function startCountdown() {
+  if (countdownInterval) clearInterval(countdownInterval);
+
+  function update() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const diff = midnight - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('countdownTimer').textContent =
+      `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+  }
+  update();
+  countdownInterval = setInterval(update, 1000);
+}
+
+// =============================================
+// SHARE: SEND CURSE LINK
+// =============================================
+function sendCurseLink() {
+  const data = btoa(JSON.stringify({ n: targetName, i: currentMissfortuneIndex }));
+  const url = window.location.origin + window.location.pathname + '#curse=' + data;
+
+  if (navigator.share) {
+    navigator.share({
+      title: 'Missfortune Cookie',
+      text: `Someone just cursed ${targetName} with a Missfortune Cookie! Open it to see their fate...`,
+      url: url
+    }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('Curse link copied!');
+    }).catch(() => {
+      // Fallback
+      prompt('Copy this curse link:', url);
+    });
+  }
+}
+
+// =============================================
+// SHARE: IMAGE
+// =============================================
+function shareAsImage() {
+  const canvas = document.getElementById('shareCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = 600, h = 400;
+  canvas.width = w;
+  canvas.height = h;
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#f3e8ff');
+  grad.addColorStop(0.5, '#fce7f3');
+  grad.addColorStop(1, '#ede9fe');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Border
+  ctx.strokeStyle = '#a855f7';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(10, 10, w - 20, h - 20);
+
+  // Title
+  ctx.fillStyle = '#581c87';
+  ctx.font = 'bold 28px "Bubblegum Sans", cursive, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Missfortune Cookie', w / 2, 55);
+
+  // Cookie emoji
+  ctx.font = '40px serif';
+  ctx.fillText('🥠', w / 2, 100);
+
+  // Target
+  ctx.fillStyle = '#ec4899';
+  ctx.font = 'italic 18px sans-serif';
+  ctx.fillText(`A curse upon ${targetName}...`, w / 2, 140);
+
+  // Curse text (word wrap)
+  ctx.fillStyle = '#3b0764';
+  ctx.font = '20px "Caveat", cursive, sans-serif';
+  const words = currentMissfortune.split(' ');
+  let line = '';
+  let y = 180;
+  const maxWidth = w - 80;
+  for (const word of words) {
+    const test = line + word + ' ';
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line.trim(), w / 2, y);
+      line = word + ' ';
+      y += 30;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line.trim(), w / 2, y);
+
+  // Footer
+  ctx.fillStyle = '#a855f7';
+  ctx.font = '14px sans-serif';
+  ctx.fillText('themissfortunecookie.com', w / 2, h - 25);
+
+  // Convert to blob and share/download
+  canvas.toBlob(blob => {
+    const file = new File([blob], 'missfortune-cookie.png', { type: 'image/png' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({
+        files: [file],
+        title: 'Missfortune Cookie',
+        text: `${targetName} has been cursed!`
+      }).catch(() => {});
+    } else {
+      // Download fallback
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'missfortune-cookie.png';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Image downloaded!');
+    }
+  }, 'image/png');
+}
+
+// =============================================
+// TOAST
+// =============================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// =============================================
+// SHARED CURSE LINK HANDLER
+// =============================================
+function checkSharedCurse() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#curse=')) return false;
+
+  try {
+    const data = JSON.parse(atob(hash.slice(7)));
+    targetName = data.n;
+    currentMissfortuneIndex = data.i;
+    currentMissfortune = MISSFORTUNES[data.i].replace(/\[NAME\]/g, targetName);
+    resetCookie('sharedCookieContainer');
+    showScreen('screenShared');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// =============================================
+// INIT
+// =============================================
+createParticles();
+
+if (!checkSharedCurse()) {
+  showScreen('screenSelect');
+}
+</script>
+</body>
+</html>
